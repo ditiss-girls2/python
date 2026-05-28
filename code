@@ -1,0 +1,176 @@
+PG-DITISS Coding Practice & Evaluation Guide
+1. Port Scanner
+import socket
+target = input("Enter IP/Host: ")
+for port in range(1, 1025):
+ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+ result = s.connect_ex((target, port))
+ if result == 0:
+ try:
+ service = socket.getservbyport(port)
+ except:
+ service = "Unknown"
+ print(f"Port {port} OPEN - {service}")
+ s.close()
+Output: Port 80 OPEN - http Port 443 OPEN - https
+2. Log Analyzer
+total_requests = 0
+error_404 = 0
+ip_count = {}
+with open("access.log", "r") as file:
+ for line in file:
+ total_requests += 1
+ if "404" in line:
+ error_404 += 1
+ ip = line.split()[0]
+ if ip in ip_count:
+ ip_count[ip] += 1
+ else:
+ ip_count[ip] = 1
+print("Total Requests:", total_requests)
+print("404 Errors:", error_404)
+print(ip_count)
+Output: Total Requests: 5 404 Errors: 2
+3. Brute-force Detection
+import re
+failed_attempts = {}
+with open("auth.log", "r") as file:
+ for line in file:
+ if "Failed password" in line:
+ match = re.search(r'\d+\.\d+\.\d+\.\d+', line)
+ if match:
+ ip = match.group()
+ if ip in failed_attempts:
+ failed_attempts[ip] += 1
+ else:
+ failed_attempts[ip] = 1
+for ip, count in failed_attempts.items():
+ if count > 5:
+ print(f"Suspicious IP: {ip} ({count} failed attempts)")
+Output: Suspicious IP: 192.168.1.10 (7 failed attempts)
+4. DNS Resolver Tool
+import socket
+domain = input("Enter Domain Name: ")
+try:
+ ip = socket.gethostbyname(domain)
+ print("IP Address:", ip)
+ hostname = socket.gethostbyaddr(ip)[0]
+ print("Reverse DNS:", hostname)
+except:
+ print("DNS lookup failed")
+Output: IP Address: 142.250.183.14
+5. Password Hash Storage
+import hashlib
+password = input("Create Password: ")
+hashed_password = hashlib.sha256(
+ password.encode()
+).hexdigest()
+print(hashed_password)
+login_password = input("Enter Login Password: ")
+login_hash = hashlib.sha256(
+ login_password.encode()
+).hexdigest()
+if login_hash == hashed_password:
+ print("Login Successful")
+else:
+ print("Invalid Password")
+Output: Login Successful
+11. File Integrity Checker
+import hashlib
+import json
+import os
+folder = "test_folder"
+hashes = {}
+for file in os.listdir(folder):
+ path = os.path.join(folder, file)
+ with open(path, "rb") as f:
+ file_hash = hashlib.sha256(
+ f.read()
+ ).hexdigest()
+ hashes[file] = file_hash
+with open("hashes.json", "w") as json_file:
+ json.dump(hashes, json_file, indent=4)
+print("Hashes stored successfully")
+Output: Hashes stored successfully
+13. Network Interface Analyzer
+import psutil
+import socket
+interfaces = psutil.net_if_addrs()
+stats = psutil.net_if_stats()
+for interface_name, addresses in interfaces.items():
+ print(f"\nInterface: {interface_name}")
+ if stats[interface_name].isup:
+ print("Status: UP")
+ else:
+ print("Status: DOWN")
+ for addr in addresses:
+ if addr.family == socket.AF_INET:
+ print("IP Address:", addr.address)
+ elif addr.family == psutil.AF_LINK:
+ print("MAC Address:", addr.address)
+Output: Interface: Wi-Fi Status: UP
+15. Caesar Encryption Tool
+def encrypt(text, shift):
+ result = ""
+ for char in text:
+ if char.isalpha():
+ if char.islower():
+ encrypted = chr(
+ (ord(char) - 97 + shift) % 26 + 97
+ )
+ else:
+ encrypted = chr(
+ (ord(char) - 65 + shift) % 26 + 65
+ )
+ result += encrypted
+ else:
+ result += char
+ return result
+message = input("Enter Message: ")
+shift = int(input("Enter Shift Value: "))
+encrypted_text = encrypt(message, shift)
+print("Encrypted Text:", encrypted_text)
+Output: Encrypted Text: KHOOR
+16. URL Status Checker
+import requests
+import time
+urls = [
+ "https://google.com",
+ "https://github.com"
+]
+for url in urls:
+ start = time.time()
+ response = requests.get(url)
+ end = time.time()
+ response_time = end - start
+ print("URL:", url)
+ print("Status Code:", response.status_code)
+ print("Response Time:", response_time)
+Output: Status Code: 200
+17. Email + IP Extractor
+import re
+text = '''
+Contact admin@test.com
+IP: 192.168.1.10
+https://google.com
+'''
+email_pattern = r'\S+@\S+'
+ip_pattern = r'\d+\.\d+\.\d+\.\d+'
+url_pattern = r'https?://\S+'
+print(re.findall(email_pattern, text))
+print(re.findall(ip_pattern, text))
+print(re.findall(url_pattern, text))
+Output: ['admin@test.com']
+18. Ping Sweep Tool
+import ipaddress
+import subprocess
+subnet = input("Enter Subnet: ")
+network = ipaddress.ip_network(subnet)
+for ip in network.hosts():
+ result = subprocess.run(
+ ["ping", "-n", "1", str(ip)],
+ stdout=subprocess.DEVNULL
+ )
+ if result.returncode == 0:
+ print(ip, "is LIVE")
+Output: 192.168.1.1 is LIVE
